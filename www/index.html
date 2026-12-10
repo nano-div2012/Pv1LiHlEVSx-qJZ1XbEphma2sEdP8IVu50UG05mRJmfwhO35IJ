@@ -1,11 +1,127 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E14">
+<title>RobuxCalc</title>
+<style>
+:root{--bg:#0B0E14;--panel:#151A24;--green:#39FF14;--lime:#A3E635;--white:#fff;--muted:#9AA4B2;--line:#283141}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1b2b20 0%,var(--bg) 48%);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:22px 16px calc(22px + env(safe-area-inset-bottom))}
+.app{width:100%;max-width:430px}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 26px;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--green),var(--lime));display:grid;place-items:center;color:#071006;font-weight:1000;font-size:21px;box-shadow:0 0 25px #39ff1433;flex-shrink:0}
+h1{font-size:21px;letter-spacing:.3px;margin:0} .sub{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:1.4px}
+.status{font-size:10px;color:var(--green);border:1px solid #39ff1455;border-radius:99px;padding:7px 11px;letter-spacing:.6px;white-space:nowrap;flex-shrink:0}
+.card{background:linear-gradient(160deg,#1a202c,#121720);border:1px solid var(--line);border-radius:22px;padding:19px;box-shadow:0 18px 50px #0005}
+.card-title{font-size:12px;color:var(--muted);letter-spacing:1.5px;font-weight:800;margin:0 0 17px}
+.field{background:#0e131c;border:1.5px solid #293344;border-radius:16px;padding:14px 15px;margin-bottom:12px;transition:.15s}
+.field.active{border-color:var(--green);box-shadow:0 0 0 3px #39ff1415}
+.field-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.field label{font-size:11px;letter-spacing:1.1px;color:var(--muted);font-weight:800}
+.editing{font-size:9px;color:var(--green);letter-spacing:1px;opacity:0}
+.field.active .editing{opacity:1}
+.value{font-size:clamp(27px,8vw,36px);font-weight:850;letter-spacing:-1px;line-height:1.2;overflow-wrap:anywhere;min-height:43px;color:white}
+/* Kursor teks berkedip di ujung angka yang sedang diedit */
+.value::after{content:"";display:inline-block;width:2px;height:.92em;margin-left:4px;background:#3B82F6;vertical-align:-.08em;animation:caretBlink 1s steps(1,end) infinite}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+.currency{font-size:13px;color:var(--muted);font-weight:700;margin-top:4px}
+.hint{font-size:11px;color:var(--muted);text-align:center;margin:14px 0 18px}
+.hint strong{color:var(--lime)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.key{border:1px solid #2b3545;background:#202837;color:white;border-radius:14px;min-height:59px;font-size:23px;font-weight:750;cursor:pointer;touch-action:manipulation;transition:transform .08s,background .12s}
+.key:active{transform:scale(.96);background:#303d50}
+.key.utility{font-size:17px;color:var(--lime);background:#18251d;border-color:#315238}
+.key.delete{color:#ffb4a9;background:#2b1c21;border-color:#58343b}
+.key.zerozero{font-size:18px}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#111923;border:1px solid #263343;border-radius:13px;padding:12px 14px;margin-top:16px;font-size:12px;color:var(--muted)}
+.rate b{color:var(--lime);font-size:13px}
+footer{text-align:center;color:#687386;font-size:10px;letter-spacing:.7px;margin:18px 0 3px}
+@media(max-height:720px){body{padding-top:12px}.key{min-height:51px}header{margin-bottom:17px}.card{padding:16px}}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<main class="app">
+<header>
+  <div class="brand"><div class="logo">R</div><div><h1>RobuxCalc</h1><div class="sub">ROBUX PRICE CALCULATOR</div></div></div>
+  <div class="status">by: Asyrafal Azmi</div>
+</header>
+<section class="card">
+  <p class="card-title">KALKULATOR ROBUX</p>
+  <div class="field active" id="robuxField" role="button" tabindex="0" aria-label="Pilih jumlah Robux">
+    <div class="field-top"><label>JUMLAH ROBUX</label><span class="editing">SEDANG DIUBAH</span></div>
+    <div class="value" id="robuxValue">100</div>
+    <div class="currency">R$ · Robux</div>
+  </div>
+  <div class="field" id="priceField" role="button" tabindex="0" aria-label="Pilih harga rupiah">
+    <div class="field-top"><label>HARGA RUPIAH</label><span class="editing">SEDANG DIUBAH</span></div>
+    <div class="value" id="priceValue">17.000</div>
+    <div class="currency">IDR · Rupiah</div>
+  </div>
+  <div class="hint">Pilih kolom, lalu masukkan angka lewat <strong>keyboard kalkulator</strong>.</div>
+  <div class="keypad" aria-label="Keyboard kalkulator">
+    <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+    <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+    <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+    <button class="key utility" data-key="clear">C</button><button class="key" data-key="0">0</button><button class="key delete" data-key="back">⌫</button>
+    <button class="key utility zerozero" data-key="00" style="grid-column:1 / -1">00</button>
+  </div>
+  <div class="rate"><span>Kurs yang digunakan</span><b>100 Robux = Rp17.000</b></div>
+</section>
+<footer>ROBuxCALC · SIMPLE · FAST · OFFLINE</footer>
+</main>
+<script>
+(() => {
+  const RATE = 170; // Rupiah per 1 Robux
+  let active = 'robux';
+  let robux = '100';
+  let price = '17000';
+  const $ = id => document.getElementById(id);
+  const format = n => (Number(n)||0).toLocaleString('id-ID');
+  function render(){
+    $('robuxValue').textContent = format(robux);
+    $('priceValue').textContent = format(price);
+    $('robuxField').classList.toggle('active', active === 'robux');
+    $('priceField').classList.toggle('active', active === 'price');
+  }
+  function updateFromActive(){
+    if(active === 'robux'){
+      const n = Math.max(0, Number(robux)||0);
+      price = String(Math.round(n * RATE));
+    }else{
+      const n = Math.max(0, Number(price)||0);
+      robux = String(Math.round(n / RATE));
+    }
+    render();
+  }
+  function press(key){
+    let current = active === 'robux' ? robux : price;
+    if(key === 'clear') current = '0';
+    else if(key === 'back') current = current.length > 1 ? current.slice(0,-1) : '0';
+    else if(key === '00') current = current === '0' ? '0' : current + '00';
+    else current = current === '0' ? key : current + key;
+    // Hindari angka terlalu panjang dan notasi eksponen.
+    current = current.replace(/^0+(?=\d)/,'').slice(0,12) || '0';
+    if(active === 'robux') robux = current; else price = current;
+    updateFromActive();
+  }
+  document.querySelectorAll('[data-key]').forEach(btn => btn.addEventListener('click', () => press(btn.dataset.key)));
+  $('robuxField').addEventListener('click', () => {active='robux';render()});
+  $('priceField').addEventListener('click', () => {active='price';render()});
+  [$('robuxField'),$('priceField')].forEach(el => el.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){e.preventDefault();el.click()}
+  }));
+  // Mencegah keyboard bawaan bila perangkat mengirim tombol fisik.
+  document.addEventListener('keydown', e => {
+    if(/^\d$/.test(e.key)) press(e.key);
+    else if(e.key === 'Backspace') press('back');
+    else if(e.key === 'Escape' || e.key === 'Delete') press('clear');
+  });
+  render();
+})();
+</script>
 </body>
 </html>

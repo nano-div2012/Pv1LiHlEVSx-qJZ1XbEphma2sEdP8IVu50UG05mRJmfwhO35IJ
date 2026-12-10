@@ -1,6 +1,6 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
+  "appName": "RobuxCalc",
+  "packageName": "com.robuxcalc.app",
   "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "permissions": []
 }
